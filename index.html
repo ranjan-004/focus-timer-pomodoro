@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FocusFlow — Pomodoro & Study Timer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1>FocusFlow</h1>
+      </div>
+      <div class="topbar-actions">
+        <button id="soundToggle" class="icon-btn" type="button" title="Toggle chime sound" aria-label="Toggle sound">
+          🔔
+        </button>
+        <button id="settingsBtn" class="icon-btn" type="button" title="Timer settings" aria-label="Open settings">
+          ⚙️
+        </button>
+        <button id="themeToggle" class="icon-btn" type="button" title="Toggle theme" aria-label="Toggle light/dark theme">
+          ☀️
+        </button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section class="card timer-card" aria-label="Pomodoro timer">
+        <div class="mode-tabs" role="tablist" aria-label="Timer modes">
+          <button class="mode-tab active" data-mode="focus" role="tab" aria-selected="true" type="button">Focus</button>
+          <button class="mode-tab" data-mode="short" role="tab" aria-selected="false" type="button">Short Break</button>
+          <button class="mode-tab" data-mode="long" role="tab" aria-selected="false" type="button">Long Break</button>
+        </div>
+
+        <div class="ring-wrapper">
+          <svg class="progress-ring" viewBox="0 0 260 260" aria-hidden="true">
+            <circle class="ring-track" cx="130" cy="130" r="114"></circle>
+            <circle id="ringProgress" class="ring-progress" cx="130" cy="130" r="114"></circle>
+          </svg>
+          <div class="timer-center">
+            <div id="timeDisplay" class="time-display">25:00</div>
+            <div id="statusLabel" class="status-label">Ready to focus</div>
+          </div>
+        </div>
+
+        <div class="active-task-banner">
+          <span class="muted">Active task:</span>
+          <strong id="activeTaskLabel">None selected</strong>
+        </div>
+
+        <div class="timer-controls">
+          <button id="resetBtn" class="btn btn-secondary" type="button">Reset</button>
+          <button id="startPauseBtn" class="btn btn-primary" type="button">Start</button>
+          <button id="skipBtn" class="btn btn-secondary" type="button">Skip</button>
+        </div>
+
+        <p class="shortcuts-hint">
+          Shortcuts: <kbd>Space</kbd> Start/Pause · <kbd>R</kbd> Reset · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Modes
+        </p>
+      </section>
+
+      <div class="side-stack">
+        <section class="card stats-card" aria-label="Daily focus stats">
+          <div class="card-header">
+            <h2>Today's Progress</h2>
+            <span id="streakBadge" class="badge">🔥 0 day streak</span>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-value" id="sessionsToday">0</span>
+              <span class="stat-label">Sessions</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-value" id="minutesToday">0m</span>
+              <span class="stat-label">Focused</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-value" id="goalPercent">0%</span>
+              <span class="stat-label">Daily Goal</span>
+            </div>
+          </div>
+          <div class="goal-bar-wrap" aria-label="Daily goal progress">
+            <div id="goalBarFill" class="goal-bar-fill"></div>
+          </div>
+          <div class="goal-caption">
+            <span id="goalCaptionText">0 / 4 focus sessions completed</span>
+          </div>
+        </section>
+
+        <section class="card tasks-card" aria-label="Focus task queue">
+          <div class="card-header">
+            <h2>Task Queue</h2>
+            <button id="clearDoneBtn" class="link-btn" type="button">Clear completed</button>
+          </div>
+          <form id="taskForm" class="task-form">
+            <input id="taskTitleInput" type="text" placeholder="What are you working on?" maxlength="80" required>
+            <input id="taskEstInput" type="number" min="1" max="12" value="1" title="Estimated sessions" aria-label="Estimated sessions">
+            <button class="btn btn-primary btn-sm" type="submit">Add</button>
+          </form>
+          <ul id="taskList" class="task-list"></ul>
+        </section>
+
+        <section class="card history-card" aria-label="Session history">
+          <div class="card-header">
+            <h2>Recent Sessions</h2>
+            <button id="clearHistoryBtn" class="link-btn" type="button">Clear log</button>
+          </div>
+          <ul id="historyList" class="history-list"></ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="settingsDialog" class="modal">
+    <form id="settingsForm" method="dialog" class="modal-body">
+      <div class="modal-header">
+        <h2>Timer Settings</h2>
+        <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="Close settings">✕</button>
+      </div>
+      <div class="form-grid">
+        <label>
+          Focus (minutes)
+          <input id="focusMinutesInput" type="number" min="1" max="120" required>
+        </label>
+        <label>
+          Short Break (minutes)
+          <input id="shortMinutesInput" type="number" min="1" max="30" required>
+        </label>
+        <label>
+          Long Break (minutes)
+          <input id="longMinutesInput" type="number" min="1" max="60" required>
+        </label>
+        <label>
+          Daily Goal (sessions)
+          <input id="dailyGoalInput" type="number" min="1" max="20" required>
+        </label>
+      </div>
+      <label class="checkbox-row">
+        <input id="autoStartBreakInput" type="checkbox">
+        <span>Auto-start breaks when a focus session finishes</span>
+      </label>
+      <div class="modal-actions">
+        <button id="cancelSettingsBtn" class="btn btn-secondary" type="button">Cancel</button>
+        <button class="btn btn-primary" type="submit">Save Changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
